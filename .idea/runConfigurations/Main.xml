@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Main" type="Application" factoryName="Application">
+    <envs>
+      <env name="DB_PASSWORD" value="12345" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="org.example.Main" />
+    <module name="ExpenseTracker" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
