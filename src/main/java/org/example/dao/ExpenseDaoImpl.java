@@ -4,16 +4,87 @@ import org.example.exception.ExpenseNotFoundException;
 import org.example.model.Expense;
 import org.example.util.DbConnection;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.*;
 
 public class ExpenseDaoImpl implements ExpenseDao {
+
+    @Override
+    public List<Expense> findByDateRange(LocalDate from, LocalDate to) throws SQLException {
+        List<Expense> list = new ArrayList<>();
+        String sql = "SELECT id, user_id, category_id, amount, description, expense_date "
+                + "FROM expenses WHERE expense_date BETWEEN ? AND ? ORDER BY expense_date";
+        try (Connection conn = DbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(from));
+            ps.setDate(2, Date.valueOf(to));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+
+    }
+
+
+    @Override
+    public List<Expense> findByCategory(int categoryId) throws SQLException {
+        List<Expense> list = new ArrayList<>();
+        String sql = "SELECT id, user_id, category_id, amount, description, expense_date "
+                + "FROM expenses WHERE category_id = ? ORDER BY expense_date";
+        try (Connection conn = DbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+
+    @Override
+    public BigDecimal totalSpent() throws SQLException {
+        String sql = "SELECT COALESCE(SUM(amount), 0) FROM expenses";
+        try (Connection conn = DbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getBigDecimal(1);
+        }
+    }
+
+    @Override
+    public Map<String, BigDecimal> totalByCategory() throws SQLException {
+        Map<String, BigDecimal> result = new LinkedHashMap<>();
+        String sql = "SELECT c.name, SUM(e.amount) AS total "
+
+                + "FROM expenses e JOIN categories c ON e.category_id = c.id "
+                + "GROUP BY c.name ORDER BY total DESC";
+        try (Connection conn = DbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                result.put(rs.getString("name"), rs.getBigDecimal("total"));
+            }
+        }
+        return result;
+    }
+
+
+
+
+
 
     @Override
     public void update(Expense expense) throws SQLException {

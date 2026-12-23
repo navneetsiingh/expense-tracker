@@ -14,12 +14,28 @@ import java.time.LocalDate;
 public class Main {
 
     // Pehli baar true rakho, run karo, phir false kar do
-    private static final boolean SEED_DATA = true;
+    private static final boolean SEED_DATA = false;
     private static final boolean TEST_UPDATE_DELETE = false;
 
     public static void main(String[] args) {
         testCategories();
         testExpenses();
+        testReports();
+    }
+
+
+
+    private static void testReports() {
+        ExpenseDao expenseDao = new ExpenseDaoImpl();
+        try {
+            System.out.println("Total: " + expenseDao.totalSpent());
+            System.out.println("By category: " + expenseDao.totalByCategory());
+            System.out.println("Food: " + expenseDao.findByCategory(1));
+            System.out.println("Dec 15-31: " + expenseDao.findByDateRange(
+                    LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 31)));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private static void testCategories() {
