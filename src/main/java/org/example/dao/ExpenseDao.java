@@ -9,4 +9,7 @@ public interface ExpenseDao {
     void add(Expense expense) throws SQLException;
     List<Expense> findAll() throws SQLException;
     Optional<Expense> findById(int id) throws SQLException;
+
+    void update(Expense expense) throws SQLException;
+    void delete(int id) throws SQLException;
 }

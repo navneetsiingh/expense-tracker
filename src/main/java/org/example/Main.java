@@ -4,6 +4,7 @@ import org.example.dao.CategoryDao;
 import org.example.dao.CategoryDaoImpl;
 import org.example.dao.ExpenseDao;
 import org.example.dao.ExpenseDaoImpl;
+import org.example.exception.ExpenseNotFoundException;
 import org.example.model.Category;
 import org.example.model.Expense;
 
@@ -14,6 +15,7 @@ public class Main {
 
     // Pehli baar true rakho, run karo, phir false kar do
     private static final boolean SEED_DATA = true;
+    private static final boolean TEST_UPDATE_DELETE = false;
 
     public static void main(String[] args) {
         testCategories();
@@ -26,7 +28,7 @@ public class Main {
             // Categories pehle hi ban chuki hain, isliye add nahi kar rahe
             //            categoryDao.add("Food");
             //            categoryDao.add("Travel");
-              //            categoryDao.add("Rent");
+            //            categoryDao.add("Rent");
 
             for (Category c : categoryDao.findAll()) {
                 System.out.println(c);
@@ -54,6 +56,22 @@ public class Main {
 
             System.out.println(expenseDao.findById(1));
             System.out.println(expenseDao.findById(999));
+
+            if (TEST_UPDATE_DELETE) {
+                expenseDao.update(new Expense(1, 1, 1, new BigDecimal("300.00"),
+                        "Lunch with friends", LocalDate.of(2026, 12, 20)));
+                System.out.println(expenseDao.findById(1));
+
+                expenseDao.delete(3);
+                System.out.println(expenseDao.findAll());
+
+                try {
+                    expenseDao.delete(999);
+                } catch (ExpenseNotFoundException ex) {
+                    System.out.println("Caught: " + ex.getMessage());
+                }
+
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

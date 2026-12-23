@@ -1,5 +1,6 @@
 package org.example.dao;
 
+import org.example.exception.ExpenseNotFoundException;
 import org.example.model.Expense;
 import org.example.util.DbConnection;
 
@@ -13,6 +14,37 @@ import java.util.List;
 import java.util.Optional;
 
 public class ExpenseDaoImpl implements ExpenseDao {
+
+    @Override
+    public void update(Expense expense) throws SQLException {
+        String sql = "UPDATE expenses SET category_id = ?, amount = ?, description = ?, expense_date = ? "
+                + "WHERE id = ?";
+        try (Connection conn = DbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, expense.getCategoryId());
+            ps.setBigDecimal(2, expense.getAmount());
+            ps.setString(3, expense.getDescription());
+            ps.setDate(4, Date.valueOf(expense.getExpenseDate()));
+            ps.setInt(5, expense.getId());
+            int rows = ps.executeUpdate();
+            if (rows == 0) {
+                throw new ExpenseNotFoundException(expense.getId());
+            }
+        }
+    }
+
+    @Override
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM expenses WHERE id = ?";
+        try (Connection conn = DbConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            int rows = ps.executeUpdate();
+            if (rows == 0) {
+                throw new ExpenseNotFoundException(id);
+            }
+        }
+    }
 
     @Override
     public void add(Expense expense) throws SQLException {
@@ -32,7 +64,8 @@ public class ExpenseDaoImpl implements ExpenseDao {
     @Override
     public List<Expense> findAll() throws SQLException {
         List<Expense> list = new ArrayList<>();
-        String sql = "SELECT id, user_id, category_id, amount, description, expense_date FROM expenses";
+        String sql = "SELECT id, user_id, category_id, amount, description, expense_date "
+                + "FROM expenses ORDER BY id";
         try (Connection conn = DbConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
