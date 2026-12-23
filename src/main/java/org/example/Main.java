@@ -2,19 +2,58 @@ package org.example;
 
 import org.example.dao.CategoryDao;
 import org.example.dao.CategoryDaoImpl;
+import org.example.dao.ExpenseDao;
+import org.example.dao.ExpenseDaoImpl;
 import org.example.model.Category;
+import org.example.model.Expense;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class Main {
+
+    // Pehli baar true rakho, run karo, phir false kar do
+    private static final boolean SEED_DATA = true;
+
     public static void main(String[] args) {
+        testCategories();
+        testExpenses();
+    }
+
+    private static void testCategories() {
         CategoryDao categoryDao = new CategoryDaoImpl();
         try {
-            categoryDao.add("Food");
-            categoryDao.add("Travel");
-            categoryDao.add("Rent");
+            // Categories pehle hi ban chuki hain, isliye add nahi kar rahe
+            //            categoryDao.add("Food");
+            //            categoryDao.add("Travel");
+              //            categoryDao.add("Rent");
 
             for (Category c : categoryDao.findAll()) {
                 System.out.println(c);
             }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void testExpenses() {
+        ExpenseDao expenseDao = new ExpenseDaoImpl();
+        try {
+            if (SEED_DATA) {
+                expenseDao.add(new Expense(0, 1, 1, new BigDecimal("250.50"),
+                        "Lunch", LocalDate.of(2026, 12, 20)));
+                expenseDao.add(new Expense(0, 1, 2, new BigDecimal("1200"),
+                        "Train ticket", LocalDate.of(2026, 12, 21)));
+                expenseDao.add(new Expense(0, 1, 3, new BigDecimal("8000"),
+                        "Room rent", LocalDate.of(2026, 12, 1)));
+            }
+
+            for (Expense expense : expenseDao.findAll()) {
+                System.out.println(expense);
+            }
+
+            System.out.println(expenseDao.findById(1));
+            System.out.println(expenseDao.findById(999));
         } catch (Exception e) {
             e.printStackTrace();
         }
