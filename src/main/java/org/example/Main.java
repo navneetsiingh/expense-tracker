@@ -1,11 +1,20 @@
 package org.example;
 
-import java.sql.Connection;
+import org.example.dao.CategoryDao;
+import org.example.dao.CategoryDaoImpl;
+import org.example.model.Category;
 
 public class Main {
     public static void main(String[] args) {
-        try (Connection conn = DbConnection.getConnection()) {
-            System.out.println("Connected: " + !conn.isClosed());
+        CategoryDao categoryDao = new CategoryDaoImpl();
+        try {
+            categoryDao.add("Food");
+            categoryDao.add("Travel");
+            categoryDao.add("Rent");
+
+            for (Category c : categoryDao.findAll()) {
+                System.out.println(c);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
